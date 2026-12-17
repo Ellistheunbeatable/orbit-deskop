@@ -26,7 +26,7 @@ jobs:
       - name: Upload installer artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: orbit-windows-installers
+          name: planned-orbit-windows-installers
           path: |
             src-tauri/target/release/bundle/nsis/*.exe
             src-tauri/target/release/bundle/msi/*.msi
@@ -38,7 +38,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tagName: ${{ github.ref_name }}
-          releaseName: Orbit ${{ github.ref_name }}
-          releaseBody: Automated Windows installer build for Orbit desktop companion.
+          releaseName: Planned Orbit ${{ github.ref_name }}
+          releaseBody: Automated Windows installer build for Planned Orbit desktop companion.
           releaseDraft: true
           prerelease: false

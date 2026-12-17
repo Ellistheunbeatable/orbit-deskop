@@ -1,4 +1,4 @@
-# Orbit desktop companion (early Windows shell)
+# Planned Orbit desktop companion (early Windows shell)
 
 A Vite-based UI prototype packaged with a Tauri 2 native desktop shell. The browser preview does not access screen capture or input controls.
 
@@ -27,7 +27,7 @@ Installer files are generated under `src-tauri/target/release/bundle/`.
 
 ## Status and safety
 
-- Tauri v2 native project configuration is under `src-tauri/` and app branding source is `branding/orbit-icon.svg`.
+- Tauri v2 native project configuration is under `src-tauri/` and app branding source is `branding/planned-orbit-icon.svg`.
 - Screen reading and mouse/keyboard automation are not implemented. Current UI controls are demonstrations, not OS permissions or integrations.
 - Production screen awareness needs explicit, revocable Windows capture consent, a visible active state, and reliable screen-share privacy handling. Input automation must be independently permissioned, require per-action approval, and include an emergency stop.
 - The current living notch is part of the app window. A separate transparent, always-on-top Windows overlay and capture-exclusion implementation remains a native milestone.
