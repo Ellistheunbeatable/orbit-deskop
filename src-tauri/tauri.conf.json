@@ -1,8 +1,8 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "Orbit",
+  "productName": "Planned Orbit",
   "version": "0.1.0",
-  "identifier": "app.orbit.companion",
+  "identifier": "app.plannedorbit.companion",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:5173",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Orbit",
+        "title": "Planned Orbit",
         "width": 1180,
         "height": 860,
         "minWidth": 760,
