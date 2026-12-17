@@ -1,10 +1,29 @@
 import { test, expect } from '@playwright/test'
 
 test('marketing page states product status instead of claiming unfinished capabilities', async ({ page }) => {
+  await page.route('https://api.github.com/repos/Ellistheunbeatable/orbit-deskop/releases/latest',route=>route.fulfill({status:404,contentType:'application/json',body:'{}'}))
   await page.goto('/')
   await expect(page.getByRole('heading', { name: /Useful things/i })).toBeVisible()
-  await expect(page.getByText(/AI answers about screen content/i)).toBeVisible()
+  await expect(page.getByText(/Screen-aware Ollama questions/i)).toBeVisible()
   await expect(page.getByText(/Not implemented/i).first()).toBeVisible()
+})
+
+test('download section clearly reports no published installer yet', async ({ page }) => {
+  await page.route('https://api.github.com/repos/Ellistheunbeatable/orbit-deskop/releases/latest',route=>route.fulfill({status:404,contentType:'application/json',body:'{}'}))
+  await page.goto('/')
+  await expect(page.locator('#releaseMessage')).toContainText('No published Windows installer yet')
+  await expect(page.locator('#downloadExe')).toHaveAttribute('aria-disabled','true')
+  await expect(page.locator('#downloadExe')).toHaveAttribute('href','https://github.com/Ellistheunbeatable/orbit-deskop/releases')
+})
+
+test('download button uses only published Windows release assets', async ({ page }) => {
+  await page.route('https://api.github.com/repos/Ellistheunbeatable/orbit-deskop/releases/latest',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({tag_name:'v0.2.0',html_url:'https://github.com/Ellistheunbeatable/orbit-deskop/releases/tag/v0.2.0',assets:[{name:'Orbit_0.2.0_x64-setup.exe',browser_download_url:'https://github.com/releases/download/v0.2.0/Orbit-setup.exe'},{name:'Orbit_0.2.0_x64_en-US.msi',browser_download_url:'https://github.com/releases/download/v0.2.0/Orbit.msi'},{name:'checksums.txt',browser_download_url:'https://github.com/releases/download/v0.2.0/checksums.txt'}]})}))
+  await page.goto('/')
+  await expect(page.locator('#releaseMessage')).toContainText('v0.2.0')
+  await expect(page.locator('#downloadExe')).toHaveAttribute('href','https://github.com/releases/download/v0.2.0/Orbit-setup.exe')
+  await expect(page.locator('#downloadExe')).toContainText('Download Windows installer')
+  await expect(page.locator('#downloadMsi')).toBeVisible()
+  await expect(page.locator('#downloadMsi')).toHaveAttribute('href','https://github.com/releases/download/v0.2.0/Orbit.msi')
 })
 
 test('marketing demo notch opens and closes on click', async ({ page }) => {

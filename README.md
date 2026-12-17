@@ -24,9 +24,13 @@ npm run desktop:build
 
 Installer files are generated under `src-tauri/target/release/bundle/`.
 
+## Website and Windows downloads
+
+The marketing page checks the public latest-release API for `Ellistheunbeatable/orbit-deskop`. It displays an `.exe` and/or `.msi` download only when a published GitHub Release contains those assets. Draft releases do not show as downloadable. The browser can download an installer, but Windows users must open it and approve the installer prompts; websites cannot silently install desktop software.
+
 ## GitHub Actions
 
-`.github/workflows/windows.yml` builds the Windows app on `windows-latest` and uploads NSIS/MSI installers as workflow artifacts. Pushing a version tag such as `v0.1.0` also creates a draft GitHub Release with installers.
+`.github/workflows/windows.yml` builds the Windows app on `windows-latest` and uploads NSIS/MSI installers as workflow artifacts. Pushing a version tag such as `v0.1.0` creates a draft GitHub Release with installers. After Windows testing, publish the release to make its installer links appear on the website.
 
 ## Status and safety
 
