@@ -14,11 +14,16 @@
       {
         "title": "Orbit",
         "url": "app.html",
-        "width": 1180,
-        "height": 860,
-        "minWidth": 760,
-        "minHeight": 640,
-        "resizable": true,
+        "width": 360,
+        "height": 52,
+        "minWidth": 260,
+        "minHeight": 52,
+        "resizable": false,
+        "decorations": false,
+        "transparent": true,
+        "shadow": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
         "fullscreen": false
       }
     ],

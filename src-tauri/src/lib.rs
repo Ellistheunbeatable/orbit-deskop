@@ -1,6 +1,6 @@
 use serde_json::{Value, json};
 use std::time::Duration;
-use tauri::Manager;
+use tauri::{Manager, PhysicalPosition, PhysicalSize};
 
 const OLLAMA_URL: &str = "http://127.0.0.1:11434";
 const MAX_PROMPT_BYTES: usize = 48_000;
@@ -89,6 +89,38 @@ async fn ollama_chat(model: String, prompt: String) -> Result<String, String> {
 
 fn supports_capture_exclusion(build: u32) -> bool {
     build >= 19041
+}
+
+/// Keep the native notch centered against the primary monitor in physical pixels.
+/// Window dimensions are CSS/logical pixels; Tauri applies the monitor scale factor.
+fn place_notch(app: &tauri::AppHandle, expanded: bool) -> Result<(), String> {
+    let window = app
+        .get_webview_window("main")
+        .ok_or("Orbit window was not found.")?;
+    let monitor = window
+        .primary_monitor()
+        .map_err(|e| format!("Could not inspect the display: {e}"))?
+        .ok_or("Windows did not report a primary display.")?;
+    let scale = monitor.scale_factor();
+    let logical_width = if expanded { 360.0 } else { 260.0 };
+    let logical_height = if expanded { 260.0 } else { 52.0 };
+    let width = (logical_width * scale).round() as u32;
+    let height = (logical_height * scale).round() as u32;
+    let origin = monitor.position();
+    let monitor_size = monitor.size();
+    let x = origin.x + ((monitor_size.width as i32 - width as i32) / 2);
+    window
+        .set_size(PhysicalSize::new(width, height))
+        .map_err(|e| format!("Could not resize Orbit notch: {e}"))?;
+    window
+        .set_position(PhysicalPosition::new(x, origin.y))
+        .map_err(|e| format!("Could not position Orbit notch: {e}"))?;
+    Ok(())
+}
+
+#[tauri::command]
+fn set_notch_expanded(app: tauri::AppHandle, expanded: bool) -> Result<(), String> {
+    place_notch(&app, expanded)
 }
 
 #[cfg(test)]
@@ -188,9 +220,20 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             ollama_list_models,
             ollama_chat,
-            set_capture_exclusion
+            set_capture_exclusion,
+            set_notch_expanded
         ])
         .setup(|app| {
+            if let Some(window) = app.get_webview_window("main") {
+                window.set_decorations(false)?;
+                window.set_always_on_top(true)?;
+                window.set_resizable(false)?;
+                window.set_skip_taskbar(true)?;
+                window.set_shadow(false)?;
+                place_notch(app.handle(), false).map_err(std::io::Error::other)?;
+                window.show()?;
+                window.set_focus()?;
+            }
             if cfg!(debug_assertions) {
                 app.handle().plugin(
                     tauri_plugin_log::Builder::default()
